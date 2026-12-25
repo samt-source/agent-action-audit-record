@@ -1,5 +1,7 @@
 # Agent Action Audit Record (AAAR)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25638603.svg)](https://doi.org/10.5281/zenodo.25638603)
+
 A simple record format, plus a review checklist, for the moments when an AI agent or an automated workflow actually does something: updates a record, sends a message, moves money.
 
 Status: v0.1. It's a first draft and I'd welcome comments.
@@ -57,7 +59,7 @@ This is my own practitioner work. It's meant to sit alongside community efforts 
 
 ## Citing and license
 
-Citation details are in `CITATION.cff`. The work is licensed under CC BY 4.0 (see `LICENSE`), so you can use and adapt it as long as you give credit.
+Citation details are in `CITATION.cff`. The archived v0.1 release is at https://doi.org/10.5281/zenodo.25638603. The work is licensed under CC BY 4.0 (see `LICENSE`), so you can use and adapt it as long as you give credit.
 
 ## About me
 
