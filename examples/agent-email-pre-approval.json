@@ -1,0 +1,66 @@
+{
+  "record_version": "0.1",
+  "record_id": "aaar-2027-01-0002",
+  "recorded_at": "2027-01-06T10:15:03Z",
+  "action": {
+    "type": "email.send",
+    "target": "external recipient (address digest only)",
+    "payload_digest": "sha256:28ea6f66e18a65e088a11038cac4e33699a6797c5e6427d3451c4e9827209e98",
+    "consequence": "external"
+  },
+  "requester": {
+    "id": "person:caseworker-07",
+    "type": "person",
+    "source": {
+      "reported_by": "agent runtime",
+      "basis": "self_reported"
+    }
+  },
+  "actor": {
+    "id": "agent:case-assistant",
+    "kind": "ai_agent",
+    "version": "model and prompt configuration digest recorded separately",
+    "source": {
+      "reported_by": "agent runtime",
+      "basis": "self_reported"
+    }
+  },
+  "authority": {
+    "basis": "policy:external-correspondence (agents may draft; a person must approve sending)",
+    "delegation_chain": [
+      "person:caseworker-07",
+      "agent:case-assistant"
+    ],
+    "valid_from": "2026-10-01T00:00:00Z",
+    "valid_to": "2027-03-31T23:59:59Z",
+    "source": {
+      "reported_by": "policy decision point",
+      "basis": "self_reported"
+    }
+  },
+  "oversight": {
+    "mode": "pre_approval",
+    "approval": {
+      "approver_id": "person:caseworker-07",
+      "authentication": "single sign-on with multi-factor authentication",
+      "decision": "approved",
+      "decided_at": "2027-01-06T10:14:51Z",
+      "presented_content_digest": "sha256:28ea6f66e18a65e088a11038cac4e33699a6797c5e6427d3451c4e9827209e98",
+      "approved_payload_digest": "sha256:28ea6f66e18a65e088a11038cac4e33699a6797c5e6427d3451c4e9827209e98",
+      "scope": "single_action",
+      "expires_at": "2027-01-06T10:44:51Z",
+      "source": {
+        "reported_by": "approval service outside the agent runtime",
+        "basis": "observed_by_recorder"
+      }
+    }
+  },
+  "outcome": {
+    "status": "reported_success",
+    "reported_by": "mail gateway",
+    "source": {
+      "reported_by": "mail gateway",
+      "basis": "self_reported"
+    }
+  }
+}

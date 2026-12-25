@@ -1,0 +1,74 @@
+{
+  "record_version": "0.1",
+  "record_id": "aaar-2027-01-0001",
+  "recorded_at": "2027-01-05T15:02:11Z",
+  "correlation_id": "batch-2027-01",
+  "action": {
+    "type": "records.bulk_update",
+    "target": "loan servicing system (system of record)",
+    "payload_digest": "sha256:b9518bbe8c84ac535f9d1acd63451a5797598290955df9819dcbd93b408d7ab0",
+    "item_count": 312,
+    "consequence": "regulated_record"
+  },
+  "requester": {
+    "id": "person:operations-analyst-01",
+    "type": "person",
+    "source": {
+      "reported_by": "workflow platform",
+      "basis": "observed_by_recorder"
+    }
+  },
+  "actor": {
+    "id": "workflow:monthly-loan-update",
+    "kind": "workflow",
+    "version": "v3.2 (definition digest recorded in change log)",
+    "source": {
+      "reported_by": "workflow platform",
+      "basis": "self_reported"
+    }
+  },
+  "authority": {
+    "basis": "policy:loan-data-maintenance (section 4, bulk updates)",
+    "delegation_chain": [
+      "role:loan-operations-manager",
+      "person:operations-analyst-01",
+      "workflow:monthly-loan-update"
+    ],
+    "limits": "Updates only to fields listed in the partner file specification; no changes to borrower identity fields.",
+    "valid_from": "2026-07-01T00:00:00Z",
+    "valid_to": "2027-06-30T23:59:59Z",
+    "source": {
+      "reported_by": "access management system",
+      "basis": "checked_against_independent_reference"
+    }
+  },
+  "oversight": {
+    "mode": "human_trigger",
+    "approval": {
+      "approver_id": "person:operations-analyst-01",
+      "authentication": "single sign-on with multi-factor authentication",
+      "decision": "approved",
+      "decided_at": "2027-01-05T14:58:40Z",
+      "presented_content_digest": "sha256:14aa3b606fa789a112ec0a5e06dcdf8b80f85bc6a5f8e964942ff226a614dc5a",
+      "approved_payload_digest": "sha256:b9518bbe8c84ac535f9d1acd63451a5797598290955df9819dcbd93b408d7ab0",
+      "scope": "single_batch",
+      "expires_at": "2027-01-05T23:59:59Z",
+      "source": {
+        "reported_by": "workflow platform",
+        "basis": "observed_by_recorder"
+      }
+    }
+  },
+  "outcome": {
+    "status": "reported_partial",
+    "reported_by": "workflow:monthly-loan-update",
+    "items_succeeded": 307,
+    "items_excepted": 5,
+    "exceptions_ref": "exceptions queue, batch-2027-01",
+    "independent_check": "Next-day reconciliation report from the system of record compared against the partner file.",
+    "source": {
+      "reported_by": "workflow:monthly-loan-update",
+      "basis": "self_reported"
+    }
+  }
+}
