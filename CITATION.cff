@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Agent Action Audit Record (AAAR): A recording format and human oversight checklist for actions taken by AI agents and automated workflows"
+version: "0.1"
+date-released: 2026-12-25
+license: CC-BY-4.0
+type: dataset
+authors:
+  - family-names: Timothy
+    given-names: Sam
+    affiliation: "Sysfleet Consulting LLC"
+    orcid: "https://orcid.org/0009-0007-2851-9401"
+keywords:
+  - AI agents
+  - audit trail
+  - human oversight
+  - trustworthy AI
+  - lean systems engineering
+  - workflow automation
+repository-code: "https://github.com/samt-source/agent-action-audit-record"
