@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/samt-source/agent-action-audit-record/schema/agent-action-audit-record.schema.json",
-  "title": "Agent Action Audit Record (AAAR) v0.1",
+  "title": "Agent Action Audit Record (AAAR) v0.2",
   "description": "One record per consequential action taken by an AI agent or automated workflow. The record is designed so that a reviewer can answer four questions from the record alone: who acted and on whose behalf, under what authority, what the actor and any human approver were shown, and whether the approval is bound to the exact action that ran. It does not by itself prove that any field is true; each field states its source so that a reviewer can judge how far to rely on it.",
   "type": "object",
   "additionalProperties": false,
@@ -17,7 +17,7 @@
     "outcome"
   ],
   "properties": {
-    "record_version": { "const": "0.1" },
+    "record_version": { "const": "0.2" },
     "record_id": { "type": "string", "minLength": 1, "description": "Unique identifier for this record." },
     "recorded_at": { "type": "string", "format": "date-time", "description": "When the record was written, from the recording system's clock (not the agent's)." },
     "correlation_id": { "type": "string", "description": "Optional identifier joining this record to related records (for example a run, batch or trace)." },
@@ -25,11 +25,12 @@
     "action": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "target", "payload_digest", "consequence"],
+      "required": ["type", "target", "payload_digest", "performed_at", "consequence"],
       "properties": {
         "type": { "type": "string", "description": "What kind of action, for example 'records.bulk_update' or 'email.send'." },
         "target": { "type": "string", "description": "The system or resource acted on, described without exposing sensitive data." },
         "payload_digest": { "$ref": "#/$defs/digest", "description": "Digest of the exact inputs or arguments the action used. This is what an approval must be bound to." },
+        "performed_at": { "type": ["string", "null"], "format": "date-time", "description": "When the action started. An approval must come before this time. Null only if the action did not run, for example because it was rejected." },
         "item_count": { "type": "integer", "minimum": 0, "description": "For batch actions, how many items the action covered." },
         "consequence": { "enum": ["none", "internal", "external", "financial", "regulated_record"], "description": "The highest consequence category of the action." }
       }

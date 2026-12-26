@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/samt-source/agent-action-audit-record/schema/agent-action-audit-record.schema.json",
+  "title": "Agent Action Audit Record (AAAR) v0.2",
+  "description": "One record per consequential action taken by an AI agent or automated workflow. The record is designed so that a reviewer can answer four questions from the record alone: who acted and on whose behalf, under what authority, what the actor and any human approver were shown, and whether the approval is bound to the exact action that ran. It does not by itself prove that any field is true; each field states its source so that a reviewer can judge how far to rely on it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_version",
+    "record_id",
+    "recorded_at",
+    "action",
+    "requester",
+    "actor",
+    "authority",
+    "oversight",
+    "outcome"
+  ],
+  "properties": {
+    "record_version": { "const": "0.2" },
+    "record_id": { "type": "string", "minLength": 1, "description": "Unique identifier for this record." },
+    "recorded_at": { "type": "string", "format": "date-time", "description": "When the record was written, from the recording system's clock (not the agent's)." },
+    "correlation_id": { "type": "string", "description": "Optional identifier joining this record to related records (for example a run, batch or trace)." },
+
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "target", "payload_digest", "performed_at", "consequence"],
+      "properties": {
+        "type": { "type": "string", "description": "What kind of action, for example 'records.bulk_update' or 'email.send'." },
+        "target": { "type": "string", "description": "The system or resource acted on, described without exposing sensitive data." },
+        "payload_digest": { "$ref": "#/$defs/digest", "description": "Digest of the exact inputs or arguments the action used. This is what an approval must be bound to." },
+        "performed_at": { "type": ["string", "null"], "format": "date-time", "description": "When the action started. An approval must come before this time. Null only if the action did not run, for example because it was rejected." },
+        "item_count": { "type": "integer", "minimum": 0, "description": "For batch actions, how many items the action covered." },
+        "consequence": { "enum": ["none", "internal", "external", "financial", "regulated_record"], "description": "The highest consequence category of the action." }
+      }
+    },
+
+    "requester": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "source"],
+      "properties": {
+        "id": { "type": "string", "description": "The person or system on whose behalf the action was taken." },
+        "type": { "enum": ["person", "service", "schedule"] },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "version", "source"],
+      "properties": {
+        "id": { "type": "string", "description": "The agent, bot or workflow that performed the action." },
+        "kind": { "enum": ["ai_agent", "rpa_bot", "workflow", "script", "person"] },
+        "version": { "type": "string", "description": "Version or digest of the agent definition, workflow or prompt configuration in use." },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "valid_from", "valid_to", "source"],
+      "properties": {
+        "basis": { "type": "string", "description": "Reference to the policy, role or delegation that permitted this kind of action." },
+        "delegation_chain": { "type": "array", "items": { "type": "string" }, "description": "Ordered list from the original principal to the actor." },
+        "limits": { "type": "string", "description": "Any limits attached to the authority, for example a value cap or a list of allowed targets." },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_to": { "type": ["string", "null"], "format": "date-time", "description": "Null only if the authority has no expiry, which reviewers should treat as a finding." },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+
+    "oversight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["none", "pre_approval", "human_trigger", "post_review"], "description": "How a person was involved. 'none' is allowed but should be justified by the consequence category." },
+        "justification_if_none": { "type": "string" },
+        "approval": { "$ref": "#/$defs/approval" }
+      },
+      "allOf": [
+        { "if": { "properties": { "mode": { "enum": ["pre_approval", "human_trigger"] } } }, "then": { "required": ["approval"] } },
+        { "if": { "properties": { "mode": { "const": "none" } } }, "then": { "required": ["justification_if_none"] } }
+      ]
+    },
+
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reported_by", "source"],
+      "properties": {
+        "status": { "enum": ["reported_success", "reported_partial", "reported_failure", "not_reported"], "description": "What the executing component reported. A reported success is not proof that the intended effect occurred." },
+        "reported_by": { "type": "string" },
+        "items_succeeded": { "type": "integer", "minimum": 0 },
+        "items_excepted": { "type": "integer", "minimum": 0, "description": "Items set aside for human handling." },
+        "exceptions_ref": { "type": "string", "description": "Where the exception list is kept." },
+        "independent_check": { "type": "string", "description": "Optional description of any check of the effect made by a party other than the executing component." },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    }
+  },
+
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reported_by", "basis"],
+      "description": "Where a section's content came from, so a reviewer can tell a system's statement about itself from an independent observation.",
+      "properties": {
+        "reported_by": { "type": "string", "description": "The component that supplied this information." },
+        "basis": { "enum": ["self_reported", "observed_by_recorder", "checked_against_independent_reference"], "description": "self_reported: the component's own statement. observed_by_recorder: seen by the recording system at a point it controls. checked_against_independent_reference: compared with a reference outside the actor's control." }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approver_id", "authentication", "decision", "decided_at", "presented_content_digest", "approved_payload_digest", "scope", "expires_at", "source"],
+      "properties": {
+        "approver_id": { "type": "string", "description": "A specific, individually authenticated person. Shared or service accounts should not appear here." },
+        "authentication": { "type": "string", "description": "How the approver was authenticated, for example the method and assurance level." },
+        "decision": { "enum": ["approved", "approved_with_conditions", "rejected"] },
+        "conditions": { "type": "string" },
+        "decided_at": { "type": "string", "format": "date-time", "description": "Must be earlier than the action. A later time indicates a post-hoc approval." },
+        "presented_content_digest": { "$ref": "#/$defs/digest", "description": "Digest of what the approver was actually shown." },
+        "approved_payload_digest": { "$ref": "#/$defs/digest", "description": "Digest of the action the approval covers. A reviewer compares this with action.payload_digest." },
+        "scope": { "enum": ["single_action", "single_batch", "class_of_actions"] },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "signature": { "type": "string", "description": "Optional signature over the approval made with a key held outside the actor. A signature shows who signed, not that the signer understood what they approved." },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    }
+  }
+}

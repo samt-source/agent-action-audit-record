@@ -15,7 +15,7 @@ The record in this repo is built so you can answer four questions without chasin
 
 | Section | What it tells you | Main fields |
 |---|---|---|
-| `action` | What was done | `type`, `target`, `payload_digest`, `item_count`, `consequence` |
+| `action` | What was done | `type`, `target`, `payload_digest`, `performed_at`, `item_count`, `consequence` |
 | `requester` | Who it was done for | `id`, `type` |
 | `actor` | Who or what did it | `id`, `kind`, `version` |
 | `authority` | What allowed it | `basis`, `delegation_chain`, `limits`, `valid_from`, `valid_to` |
@@ -33,10 +33,10 @@ That's the part I'd point a reviewer to first. The record can't make anything tr
 ## Reviewing a record in five checks
 
 1. Do the fingerprints match? `oversight.approval.approved_payload_digest` should equal `action.payload_digest`. If they don't, the approval was for something else.
-2. Did the approval come first? `approval.decided_at` should be earlier than the action. If it's later, someone approved it after the fact.
+2. Did the approval come first? `approval.decided_at` should be earlier than `action.performed_at`. If it's later, someone approved it after the fact.
 3. Is the approver a real person? `approver_id` should be one individual who signed in as themselves, not a team inbox or a service account.
-4. Was the authority still valid? The action should fall between `authority.valid_from` and `valid_to`, and inside any `limits`.
-5. Is the approval scoped and still current? Check that it covered one action or one batch, not everything forever, and that it hadn't expired.
+4. Was the authority still valid? `action.performed_at` should fall between `authority.valid_from` and `valid_to`, and inside any `limits`.
+5. Is the approval scoped and still current? Check that it covered one action or one batch, not everything forever, and that it hadn't expired when the action ran.
 
 ## Records that look fine but don't hold up
 
