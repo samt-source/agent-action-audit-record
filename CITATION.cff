@@ -1,10 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Agent Action Audit Record (AAAR): A recording format and human oversight checklist for actions taken by AI agents and automated workflows"
-version: "0.1"
+version: "0.2.0"
 date-released: 2026-12-25
 license: CC-BY-4.0
-doi: 10.5281/zenodo.25638603
 type: software
 authors:
   - family-names: Timothy
