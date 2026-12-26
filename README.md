@@ -4,7 +4,7 @@
 
 A simple record format, plus a review checklist, for the moments when an AI agent or an automated workflow actually does something: updates a record, sends a message, moves money.
 
-Status: v0.1. It's a first draft and I'd welcome comments.
+Status: the record format is v0.2 and the Python package is v0.2.0. It's still a first draft, and I'd welcome comments.
 
 ## Why I made this
 
@@ -25,8 +25,13 @@ AAAR is my attempt at the smallest record that answers those four. Each part of 
 |---|---|
 | `schema/agent-action-audit-record.schema.json` | The record format, as a JSON Schema |
 | `examples/` | Two made-up records: a bulk update a person triggers, and an AI agent sending an email after approval |
+| `src/aaar/` | A small Python package that checks records, reviews them and keeps them in a log |
 | `docs/guide.md` | How to read and review a record, the weak records I see most often, and the limits of the approach |
 | `docs/oversight-checklist.md` | A checklist for deciding where human review belongs, based on lean thinking |
+
+## What changed in v0.2
+
+Every record now has `action.performed_at`, the time the action started. In v0.1 you only had the time the record was written, so an approval given after the action but before the record could slip through. To update a v0.1 record, add that field and set `record_version` to `0.2`. Use `null` only if the action never ran.
 
 ## The ideas behind it
 
@@ -42,12 +47,46 @@ Don't overstate the outcome. "The tool reported success" isn't the same as "the 
 
 Put human review where it counts. Clear out the waste first, validate the inputs, then have one recorded human decision right before the high-stakes step, instead of scattering checks everywhere.
 
-## Checking a record against the schema
+## Quick start (Python 3.10 or later)
 
 ```bash
-pip install jsonschema
-python -c "import json,jsonschema; s=json.load(open('schema/agent-action-audit-record.schema.json')); jsonschema.validate(json.load(open('examples/bulk-update-human-trigger.json')), s); print('valid')"
+git clone https://github.com/samt-source/agent-action-audit-record.git
+cd agent-action-audit-record
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install .
+python examples/python/quickstart.py
 ```
+
+It makes up an email that someone approved and writes the record for it. Then it breaks things twice: first the email changes after the approval, then someone edits the log. Here's what you should see:
+
+```text
+Findings on the honest record: []
+Findings on the changed email: ['digest_mismatch']
+Log intact: True
+After an edit: line 1 was changed after it was written
+```
+
+To use it in your own code:
+
+```python
+from aaar import AuditLog, digest, review
+
+digest(payload)                        # goes in both the approval and the action
+review(record)                         # runs the checks from docs/guide.md
+head = AuditLog("audit.jsonl").append(record)   # save `head` somewhere else
+```
+
+Or skip the code and use the command line:
+
+```bash
+aaar validate examples/*.json
+aaar review examples/*.json
+aaar append audit.jsonl examples/agent-email-pre-approval.json
+aaar verify audit.jsonl --head sha256:...
+```
+
+Each log entry carries the hash of the one before it, so you'll notice if someone edits an entry, deletes one from the middle or changes the order. It won't catch everything. If someone can rewrite the whole file, they can redo the hashes too, and if they chop entries off the end, what's left still looks fine. That's why `append` gives you the latest hash. Keep it somewhere the person or system writing the log can't touch, and pass it to `verify` later.
 
 ## What it doesn't do
 
@@ -55,11 +94,11 @@ It's a way to record and review actions. It doesn't enforce anything, it can't m
 
 ## Related work
 
-This is my own practitioner work. It's meant to sit alongside community efforts like the OWASP Agentic Evidence project and IEEE standards work on AI agent governance, but it's independent of them and doesn't speak for either.
+This is an independent project. It's meant to sit alongside community efforts like the OWASP Agentic Evidence project and IEEE standards work on AI agent governance, but it isn't part of them and doesn't speak for either.
 
 ## Citing and license
 
-Citation details are in `CITATION.cff`. The archived v0.1 release is at https://doi.org/10.5281/zenodo.25638603. The work is licensed under CC BY 4.0 (see `LICENSE`), so you can use and adapt it as long as you give credit.
+Citation details are in `CITATION.cff`. The archived v0.1 release is at https://doi.org/10.5281/zenodo.25638603. The work is licensed under CC BY 4.0 (see `LICENSE`), so you can use and adapt it as long as you give credit. The Python code in `src/`, `tests/` and `examples/python/` is under the MIT license (see `LICENSE-CODE`).
 
 ## About me
 

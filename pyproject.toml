@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-action-audit-record"
+version = "0.2.0"
+description = "Create, validate, review and hash-chain audit records for actions taken by AI agents and automated workflows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE-CODE"]
+authors = [{ name = "Sam Timothy" }]
+keywords = ["ai-agents", "audit-trail", "human-oversight", "governance"]
+dependencies = ["jsonschema>=4.18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/samt-source/agent-action-audit-record"
+
+[project.scripts]
+aaar = "aaar.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aaar"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

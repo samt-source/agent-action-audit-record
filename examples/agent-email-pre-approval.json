@@ -1,11 +1,12 @@
 {
-  "record_version": "0.1",
+  "record_version": "0.2",
   "record_id": "aaar-2027-01-0002",
   "recorded_at": "2027-01-06T10:15:03Z",
   "action": {
     "type": "email.send",
     "target": "external recipient (address digest only)",
     "payload_digest": "sha256:28ea6f66e18a65e088a11038cac4e33699a6797c5e6427d3451c4e9827209e98",
+    "performed_at": "2027-01-06T10:14:58Z",
     "consequence": "external"
   },
   "requester": {

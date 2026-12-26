@@ -1,5 +1,5 @@
 {
-  "record_version": "0.1",
+  "record_version": "0.2",
   "record_id": "aaar-2027-01-0001",
   "recorded_at": "2027-01-05T15:02:11Z",
   "correlation_id": "batch-2027-01",
@@ -7,6 +7,7 @@
     "type": "records.bulk_update",
     "target": "loan servicing system (system of record)",
     "payload_digest": "sha256:b9518bbe8c84ac535f9d1acd63451a5797598290955df9819dcbd93b408d7ab0",
+    "performed_at": "2027-01-05T14:59:05Z",
     "item_count": 312,
     "consequence": "regulated_record"
   },
