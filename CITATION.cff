@@ -4,6 +4,7 @@ title: "Agent Action Audit Record (AAAR): A recording format and human oversight
 version: "0.2.0"
 date-released: 2026-12-25
 license: CC-BY-4.0
+doi: 10.5281/zenodo.25644347
 type: software
 authors:
   - family-names: Timothy
