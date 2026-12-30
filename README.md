@@ -51,6 +51,10 @@ Put human review where it counts. Clear out the waste first, validate the inputs
 
 ## Quick start (Python 3.10 or later)
 
+![Terminal recording: a record is validated, reviewed and added to the log. After someone edits the approver in the log, aaar verify reports that line 1 was changed.](docs/demo/quickstart.gif)
+
+The recording shows real output. The commands are in [`docs/demo/demo.sh`](docs/demo/demo.sh).
+
 ```bash
 git clone https://github.com/samt-source/agent-action-audit-record.git
 cd agent-action-audit-record
