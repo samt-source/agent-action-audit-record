@@ -132,6 +132,17 @@ async with Client(server) as client:
 
 The recorder sits on the client side and works with the MCP Python SDK's `Client` or `ClientSession`. It records what the client saw; it can't confirm that the server did what it reported.
 
+## Development
+
+```
+uv sync --all-extras      # install with dev and MCP extras
+uv run pytest             # run the tests
+uvx ruff check .          # lint
+uvx pre-commit install    # run the checks on every commit
+```
+
+CI runs the lint and the tests on Python 3.10 and 3.13 for every push and pull request.
+
 ## What it doesn't do
 
 It's a way to record and review actions. It doesn't enforce anything, it can't make a field true, and on its own it doesn't stop anyone from editing records after the fact. There's more on this in `docs/guide.md`. Both examples are invented and don't describe any real organization.

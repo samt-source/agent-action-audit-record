@@ -9,9 +9,10 @@ The log expects one writer at a time.
 """
 import json
 import os
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from .digest import digest
 from .validate import InvalidRecord, validate

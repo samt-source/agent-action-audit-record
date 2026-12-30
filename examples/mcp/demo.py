@@ -76,7 +76,8 @@ async def main() -> None:
     print(f"Records written: {check.entries}. Log intact: {check.ok}")
     for record in log.records():
         codes = [f.code for f in review(record)]
-        print(f"  {record['action']['type']:<26} {record['oversight']['mode']:<13} findings: {codes}")
+        kind, mode = record["action"]["type"], record["oversight"]["mode"]
+        print(f"  {kind:<26} {mode:<13} findings: {codes}")
 
     # Someone edits the first entry after the fact.
     lines = log_path.read_text(encoding="utf-8").splitlines()

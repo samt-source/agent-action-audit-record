@@ -3,8 +3,9 @@
 A clean review means no problem was visible in the record. It does not mean
 the record is true.
 """
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any
 
 from .validate import parse_time, validate
 
