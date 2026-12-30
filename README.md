@@ -25,7 +25,8 @@ AAAR is my attempt at the smallest record that answers those four. Each part of 
 |---|---|
 | `schema/agent-action-audit-record.schema.json` | The record format, as a JSON Schema |
 | `examples/` | Two made-up records: a bulk update a person triggers, and an AI agent sending an email after approval |
-| `src/aaar/` | A small Python package that checks records, reviews them and keeps them in a log |
+| `src/aaar/` | A small Python package that checks records, reviews them and keeps them in a log, plus an MCP recorder |
+| `examples/mcp/` | A sample MCP server and a demo of the recorder |
 | [`docs/approval-log-test.md`](docs/approval-log-test.md) | A one-page test for the approval records you already have |
 | [`docs/design.md`](docs/design.md) | The v1 plan: scope, threat model, package layout and milestones |
 | `docs/guide.md` | How to read and review a record, the weak records I see most often, and the limits of the approach |
@@ -93,6 +94,37 @@ aaar verify audit.jsonl --head sha256:...
 ```
 
 Each log entry carries the hash of the one before it, so you'll notice if someone edits an entry, deletes one from the middle or changes the order. It won't catch everything. If someone can rewrite the whole file, they can redo the hashes too, and if they chop entries off the end, what's left still looks fine. That's why `append` gives you the latest hash. Keep it somewhere the person or system writing the log can't touch, and pass it to `verify` later.
+
+## Recording MCP tool calls automatically
+
+If your agent calls tools through the Model Context Protocol (MCP), the recorder writes a record for every call, so you don't have to build records by hand.
+
+```bash
+pip install ".[mcp]"
+python examples/mcp/demo.py
+```
+
+The demo runs three calls against a small sample server. One has no human review, one has a matching approval, and one changes its arguments after approval, which the recorder refuses before it reaches the server. Then it edits the log and shows that verify catches it:
+
+```text
+Refused: approval does not cover this call to 'send_notice': the arguments differ from what was approved
+Records written: 2. Log intact: True
+  mcp.tool.update_record     none          findings: ['high_stakes_without_approval']
+  mcp.tool.send_notice       pre_approval  findings: []
+After an edit: line 1 was changed after it was written
+```
+
+In your own code:
+
+```python
+from aaar.recorder import McpRecorder
+
+recorder = McpRecorder("audit.jsonl", actor=actor, requester=requester, authority=authority)
+async with Client(server) as client:
+    await recorder.call_tool(client, "update_record", {"record_id": "42", "status": "closed"})
+```
+
+The recorder sits on the client side and works with the MCP Python SDK's `Client` or `ClientSession`. It records what the client saw; it can't confirm that the server did what it reported.
 
 ## What it doesn't do
 

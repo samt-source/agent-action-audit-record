@@ -16,6 +16,7 @@ dependencies = ["jsonschema>=4.18"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+mcp = ["mcp>=2.3"]
 
 [project.urls]
 Repository = "https://github.com/samt-source/agent-action-audit-record"
