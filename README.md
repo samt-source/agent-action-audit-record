@@ -27,6 +27,7 @@ AAAR is my attempt at the smallest record that answers those four. Each part of 
 | `examples/` | Two made-up records: a bulk update a person triggers, and an AI agent sending an email after approval |
 | `src/aaar/` | A small Python package that checks records, reviews them and keeps them in a log |
 | [`docs/approval-log-test.md`](docs/approval-log-test.md) | A one-page test for the approval records you already have |
+| [`docs/design.md`](docs/design.md) | The v1 plan: scope, threat model, package layout and milestones |
 | `docs/guide.md` | How to read and review a record, the weak records I see most often, and the limits of the approach |
 | `docs/oversight-checklist.md` | A checklist for deciding where human review belongs, based on lean thinking |
 
