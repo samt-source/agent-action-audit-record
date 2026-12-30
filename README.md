@@ -10,6 +10,8 @@ Status: the record format is v0.2 and the Python package is v0.2.0. It's still a
 
 *Output of `python examples/mcp/demo.py`: the recorder refuses a call whose arguments changed after approval, and `verify` catches an edit to the log.*
 
+Watch the 2 minute demo with narration: [AAAR on YouTube](https://www.youtube.com/watch?v=DjnDRyvqMIc)
+
 ## Why I made this
 
 I've spent years building automation for public-sector and regulated organizations. The automation part is rarely what goes wrong. What goes wrong is the record afterward. Months later someone asks who approved a change, and the log says `approved = true` with no name, no time, and nothing tying it to the change that actually ran.
