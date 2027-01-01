@@ -1,0 +1,61 @@
+{
+  "fixture": "otel-semantic-conventions-genai PR 844: batch approval, mixed outcome",
+  "version": "1.0.0",
+  "source_case": "FINOS AI Governance Framework MI-24 batch approval worked example (finos/ai-governance-framework PR 485), reduced to five items",
+  "note": "Synthetic telemetry. Not captured from an SDK run. Attribute names are those in PR 844, except example.authorization.approval.id, which is an illustrative placeholder for the approval or grant correlation discussed as options 2 and 3 in the PR thread. It is not a proposed name.",
+  "scenario": {
+    "approval": "One human approver releases a five item payee update list with a single batch approval (approval appr-batch-v1). A release gate then evaluates each item at release time, in list order.",
+    "items": {
+      "A": "position 1: passes the release check, executes once",
+      "C": "position 2: passes the release check, is dispatched, the call times out, nobody knows if it was applied",
+      "B": "position 3: payee changed after approval, the release check refuses it (digest mismatch), and by policy this withdraws the approval for every unreleased item",
+      "D": "position 4: not released, approval withdrawn",
+      "E": "position 5: not released, approval withdrawn"
+    },
+    "control": "X: an unrelated single item approval (appr-single-7) for the same tool in the same trace, approved and executed. Any grouping that pulls X into the batch is wrong."
+  },
+  "variants": {
+    "as_proposed": {
+      "description": "Only attributes defined in PR 844.",
+      "events": [
+        {"name": "gen_ai.authorization.decision", "trace_id": "t1", "attributes": {"gen_ai.authorization.decision.id": "d_A", "gen_ai.authorization.decision.outcome": "approved", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decider.type": "policy_engine", "gen_ai.authorization.decision.reason": "batch_release", "gen_ai.authorization.request.version": "item_v1_pos1"}},
+        {"name": "gen_ai.authorization.decision", "trace_id": "t1", "attributes": {"gen_ai.authorization.decision.id": "d_C", "gen_ai.authorization.decision.outcome": "approved", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decider.type": "policy_engine", "gen_ai.authorization.decision.reason": "batch_release", "gen_ai.authorization.request.version": "item_v1_pos2"}},
+        {"name": "gen_ai.authorization.decision", "trace_id": "t1", "attributes": {"gen_ai.authorization.decision.id": "d_B", "gen_ai.authorization.decision.outcome": "denied", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decider.type": "policy_engine", "gen_ai.authorization.decision.reason": "digest_mismatch", "gen_ai.authorization.request.version": "item_v1_pos3"}},
+        {"name": "gen_ai.authorization.decision", "trace_id": "t1", "attributes": {"gen_ai.authorization.decision.id": "d_D", "gen_ai.authorization.decision.outcome": "denied", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decider.type": "system", "gen_ai.authorization.decision.reason": "approval_withdrawn", "gen_ai.authorization.request.version": "item_v1_pos4"}},
+        {"name": "gen_ai.authorization.decision", "trace_id": "t1", "attributes": {"gen_ai.authorization.decision.id": "d_E", "gen_ai.authorization.decision.outcome": "denied", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decider.type": "system", "gen_ai.authorization.decision.reason": "approval_withdrawn", "gen_ai.authorization.request.version": "item_v1_pos5"}},
+        {"name": "gen_ai.authorization.decision", "trace_id": "t1", "attributes": {"gen_ai.authorization.decision.id": "d_X", "gen_ai.authorization.decision.outcome": "approved", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decider.type": "human", "gen_ai.authorization.decision.reason": "human_approved", "gen_ai.authorization.request.version": "single_v1"}}
+      ],
+      "spans": [
+        {"name": "execute_tool update_payee_record", "trace_id": "t1", "status": "OK", "attributes": {"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decision.id": "d_A"}},
+        {"name": "execute_tool update_payee_record", "trace_id": "t1", "status": "ERROR", "attributes": {"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decision.id": "d_C", "error.type": "timeout"}},
+        {"name": "execute_tool update_payee_record", "trace_id": "t1", "status": "OK", "attributes": {"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "update_payee_record", "gen_ai.authorization.decision.id": "d_X"}}
+      ]
+    },
+    "with_approval_ref": {
+      "description": "Same telemetry, plus example.authorization.approval.id on each decision event.",
+      "derive_from": "as_proposed",
+      "add_event_attribute": {
+        "name": "example.authorization.approval.id",
+        "values": {"d_A": "appr-batch-v1", "d_C": "appr-batch-v1", "d_B": "appr-batch-v1", "d_D": "appr-batch-v1", "d_E": "appr-batch-v1", "d_X": "appr-single-7"}
+      }
+    }
+  },
+  "expected": {
+    "item_classification": {
+      "d_A": "executed",
+      "d_C": "dispatched_outcome_unknown",
+      "d_B": "refused",
+      "d_D": "not_released",
+      "d_E": "not_released",
+      "d_X": "executed"
+    },
+    "as_proposed": {
+      "batch_members": "not_determinable",
+      "reason": "No attribute links a decision to the approval it was released under. The groupings a consumer can form (same trace, same tool) both return d_A, d_B, d_C, d_D, d_E and d_X."
+    },
+    "with_approval_ref": {
+      "batch_members": {"appr-batch-v1": ["d_A", "d_B", "d_C", "d_D", "d_E"], "appr-single-7": ["d_X"]},
+      "batch_summary": {"appr-batch-v1": {"executed": 1, "dispatched_outcome_unknown": 1, "refused": 1, "not_released": 2}}
+    }
+  }
+}
