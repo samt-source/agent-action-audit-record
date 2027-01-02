@@ -47,6 +47,14 @@ Two controls mutate the input to show the checks are live: changing the
 timeout's `error.type` makes the reader say `failed`, and dropping the
 reference from one item makes the membership check fail.
 
+The reader judges each attempt on its own. Any attempt whose span status is
+not `ERROR` counts as success, because OpenTelemetry recommends leaving status
+`UNSET` on success. So a decision is `executed` if any attempt succeeded,
+`dispatched_outcome_unknown` if none succeeded and one timed out, and `failed`
+otherwise. Three regression tests cover this: an `UNSET` success, a timeout
+followed by a successful retry under the same decision id, and a retry that
+also times out.
+
 ## Limits
 
 - The `refused` and `not_released` split relies on producer chosen
